@@ -9,3 +9,4 @@
 20261121 USACO 2022 US Open Contest, Bronze
 20261128 USACO 2022 December Contest, Bronze
 20261205 USACO 2022 December Contest, Bronze
+20261212 USACO 2022 December Contest, Bronze
