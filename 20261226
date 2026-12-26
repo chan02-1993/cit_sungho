@@ -1,0 +1,237 @@
+import java.io.*;
+import java.util.stream.IntStream;
+import java.util.*;
+import java.util.Arrays;
+
+public class Main {
+        static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        static BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
+        static StringTokenizer st;
+
+    public static void main(String[] args) throws IOException
+    {
+                    
+        st = new StringTokenizer(br.readLine());
+        int N = Integer.parseInt(st.nextToken());                        
+        
+        st = new StringTokenizer(br.readLine());
+        String S_im_gonna_throw_away = st.nextToken();
+        
+        char[] S = new char[N];
+        
+        for (int x=0; x<N; x++) S[x] = S_im_gonna_throw_away.charAt(x);
+        
+        int base = 0;
+        for (int x=0; x<N-1; x++) if ((S[x]=='B'||S[x]=='E')&&(S[x]==S[x+1])) base++;
+                                
+        int veces = 0;
+        
+        for (int x=0; x<N-1; x++) if (S[x]!=S[x+1]) veces++;
+        
+        char[] S_letters = new char[veces+1];
+        int[] S_repetition = new int[veces+1];
+        int letter_change = 0;
+        int rep_change = 0;
+        int repetition = 0;
+        
+        for (int x=0; x<N-1; x++) 
+        {
+                
+                if (S[x]==S[x+1]) repetition++;
+                
+                else 
+                {
+                        
+                    S_letters[letter_change] = S[x];
+                    S_repetition[rep_change] = repetition+1;
+                    letter_change++;
+                    rep_change++;
+                    repetition = 0;
+                        
+                }
+                
+                if (x==N-2) 
+                {
+                        
+                    S_letters[veces] = S[N-1];
+                    S_repetition[veces] = repetition+1;
+                        
+                }
+                
+        }
+                
+        int F_start = 0;
+        int F_end = 0;
+        int F_middle_diff = 0;
+        int F_middle_same = 0;
+        int F_ms_md_added = 0;
+        ArrayList<Integer> F_ms_ind  = new ArrayList<Integer>();
+        ArrayList<Integer> F_md_ind  = new ArrayList<Integer>();
+        ArrayList<Integer> F_ms_ind_2  = new ArrayList<Integer>();
+        ArrayList<Integer> F_md_ind_2  = new ArrayList<Integer>();
+        
+        for (int x=0; x<veces+1; x++) 
+        {
+                
+            //F를 찾음
+            if (S_letters[x]=='F') 
+            {
+                        
+                    //F가 처음에 있음
+                if (x==0) F_start=1;
+                
+                else if (x==veces) F_end=1;
+                        
+                //앞뒤 다른 F
+                else if (veces>x && x>0 && S_letters[x-1]!=S_letters[x+1]) 
+                {
+                                
+                        F_middle_diff++;
+                        F_md_ind.add(F_ms_md_added);
+                        F_md_ind_2.add(x);
+                        F_ms_md_added++;
+                                
+                }
+                        
+                //앞뒤 같은 F
+                else if (veces>x && x>0 && S_letters[x-1]==S_letters[x+1]) 
+                {
+                                
+                        F_middle_same++;
+                        F_ms_ind.add(F_ms_md_added);
+                        F_ms_ind_2.add(x);
+                        F_ms_md_added++;
+                                
+                }
+                        
+            }
+                
+        }
+        
+        int[][] min_max = new int[F_start+F_end+F_middle_diff+F_middle_same][2]; 
+        
+        if (F_start==1) min_max[0][1] = S_repetition[0];
+        if (F_end==1) min_max[F_start+F_end+F_middle_diff+F_middle_same-1][1] = S_repetition[S_repetition.length-1];
+        for (int x=0; x<F_middle_same; x++) 
+        {
+                
+                if (S_repetition[F_ms_ind_2.get(x)]%2 == 1) //앞뒤 같음 + F 홀수 BFFFB / BBBBB --> 최소 = 0, 최대 = F 개수 +1 (짝), -2
+                {
+                                
+                    min_max[F_ms_ind.get(x)+F_start][1] = S_repetition[F_ms_ind_2.get(x)]+1;
+                        min_max[F_ms_ind.get(x)+F_start][0] = 0;
+                                
+                }
+                        
+                else //앞뒤 같음 + F 짝수 BFFB / BBBB --> 최소 = 1, 최대 = F 개수 + 1  (홀), -2
+                {
+                                
+                    min_max[F_ms_ind.get(x)+F_start][1] = S_repetition[F_ms_ind_2.get(x)]+1;
+                        min_max[F_ms_ind.get(x)+F_start][0] = 1;
+                                
+                }
+
+        }
+        
+        for (int x=0; x<F_middle_diff; x++) 
+        {
+                
+                if (S_repetition[F_md_ind_2.get(x)]%2 == 1) //앞뒤 다름 + F 홀수 BFFFE / BBBBE --> 최소 = 1, 최대 = F 개수 (홀), -2
+                {
+                                
+                    min_max[F_md_ind.get(x)+F_start][1] = S_repetition[F_md_ind_2.get(x)];
+                        min_max[F_md_ind.get(x)+F_start][0] = 1;
+                                
+                }
+                        
+                else //앞뒤 다름 + F 짝수 BFFE / BBBE --> 최소 = 0, 최대 = F 개수 (짝), -2 
+                {
+                                
+                    min_max[F_md_ind.get(x)+F_start][1] = S_repetition[F_md_ind_2.get(x)];
+                        min_max[F_md_ind.get(x)+F_start][0] = 0;
+                                
+                }
+                
+        }
+        
+        int min = 0;
+        int max = 0;
+        
+        for (int x=0; x<min_max.length; x++) min+=min_max[x][0];
+        for (int x=0; x<min_max.length; x++) max+=min_max[x][1];
+        
+        min+=base;
+        max+=base;
+                        
+        ArrayList<Integer> ans = new ArrayList<>();
+        
+        if (F_start==1 && veces==0 && S[0]=='F') max--;
+        
+        if (F_start==1 || F_end==1) 
+        {
+                
+                
+                while (min<=max) 
+                {
+                        
+                        ans.add(min);
+                        min++;
+                        
+                }
+                
+        }
+        
+        else 
+        {
+                
+                while (min<=max) 
+                {
+                        
+                        ans.add(min); 
+                        min+=2;
+                        
+                }
+                
+        }
+
+        System.out.println(ans.size());
+        for (int x=0; x<ans.size(); x++) System.out.println(ans.get(x));
+                
+    }
+        
+}
+
+/*
+
+앞뒤에 있음
+앞/뒤에 F - FFFBIBUEHIBHEIBUEY --> 최소 = 0, 최대 = F 개수, -1 감소
+
+가운데 샌드위치
+앞뒤 다름 + F 짝수 BFFE / BBBE --> 최소 = 0, 최대 = F 개수 (짝), -2 감소
+앞뒤 같음 + F 짝수 BFFB / BBBB --> 최소 = 1, 최대 = F 개수 + 1  (홀), -2 감소
+앞뒤 다름 + F 홀수 BFFFE / BBBBE --> 최소 = 1, 최대 = F 개수 (홀), -2 감소
+앞뒤 같음 + F 홀수 BFFFB / BBBBB --> 최소 = 0, 최대 = F 개수 +1 (짝), -2 감소
+
+가능한 모든 조합
+[Base+모든 조합의 최소, Base+모든 조합의 최대], increment = 앞뒤 없으면 2, 앞뒤 있으면 1
+
+그 후 카운팅
+
+1
+
+6 5
+001000 1
+101001 0
+010111 0
+101000 1
+110111 0
+
+if (b[0]==0) System.out.println(1);
+else if (
+
+/*
+st = new StringTokenizer(br.readLine());        
+st.nextToken();                                                               
+Integer.parseInt(st.nextToken());                        
+bw.write();                                                                                                                                              
+*/
