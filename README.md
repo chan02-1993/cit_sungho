@@ -11,3 +11,4 @@
 20261205 USACO 2022 December Contest, Bronze
 20261212 USACO 2023 US Open Contest, Bronze
 20261219 USACO 2023 US Open Contest, Bronze
+20261226 USACO 2023 US Open Contest, Bronze
