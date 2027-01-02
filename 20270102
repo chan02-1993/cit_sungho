@@ -1,0 +1,462 @@
+"import java.io.*;
+import java.util.stream.IntStream;
+import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+
+public class Main {
+        static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        static BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
+        static StringTokenizer st;
+
+    public static void main(String[] args) throws IOException
+    {
+     
+            /*
+             1. 일단 자기 이전에 자기보다 더 큰놈이 있었으면 볼 필요도 없이 스킵하기 (절대 평생 못먹음; 그 전에 있는 애가 다 먹을거임)
+             2. 만약 자기가 종전 최고 키보다 더 크다면 -
+                     a. 그 종전 최고 기록인 애보다 작거나 같은 애들: 무시하기 (걔가 이미 다 먹음);
+                     b. 자기 키보다는 작고 그 종전 최고 기록인 애보다 큰 애들: 키-옛날 놈 키를 따로따로 각각 더해줘야됨;
+                     c. 자기 키와 그 종전 최고 기록인 애보다 큰 애들: (자기 키 - 옛날 놈 키)*개수만큼 키에 일괄적으로 바로 더해주기; 개수=(총 개수-얘랑 키가 같거나 큰놈전에 있는 애들 수)
+             
+             코드 관련: max는 새로 검사할때마다 확인해서 저장해주고 시간복잡도는 종전 초과인 애들 찾는데 바이너리 서치니깐 logM, 그리고 모두 확인하면 N이니간 O(NlogM); 사실은 최악의 edge case가 아니면 N보다도 적을듯
+             */
+             
+            st = new StringTokenizer(br.readLine());
+            int N = Integer.parseInt(st.nextToken());
+            int M = Integer.parseInt(st.nextToken());
+            
+            long[] cows = new long[N];
+            
+            st = new StringTokenizer(br.readLine());
+            for (int x=0; x<N; x++) cows[x] = Long.parseLong(st.nextToken());            
+            
+            
+            long[] candies = new long[M];
+            
+            st = new StringTokenizer(br.readLine());
+            for (int x=0; x<M; x++) candies[x] = Long.parseLong(st.nextToken());            
+            
+            for (int x=0; x<M; x++) 
+            {
+                    
+                long max = 0;
+                    for (int y=0; y<N; y++) 
+                    {
+                    
+                            if (cows[y]>max) 
+                            {
+                                    
+                                    long og_height = cows[y];
+                                    
+                                    if (candies[x]>=og_height) cows[y]+=(og_height-max);
+                                    else if (candies[x]<og_height && candies[x]>0)
+                                    {
+                                            
+                                            cows[y]+=candies[x]-max;
+                                            candies[x]=0;
+                                            
+                                    }
+                                    
+                                    if (candies[x] == 0) break;
+                                    
+                                    max = og_height;
+                                    
+                                    if (og_height >= candies[x]) break;
+                                    
+                            }
+                            
+                            else continue;
+                    
+                    }
+                                        
+            }
+            
+            for (int x=0; x<N; x++) System.out.println(cows[x]);
+            
+    }
+    
+}
+
+/* 4 9
+
+3 2
+3 2 5
+6 1
+
+9 8
+6 8 1 2 3 1 7 5 4
+5 1 4 11 3 9 8 6
+
+1 3 4 5 6 8 9 11
+
+/*
+st = new StringTokenizer(br.readLine());        
+st.nextToken();                                                               
+Integer.parseInt(st.nextToken());                        
+bw.write();                                                                                                                                              
+*/"
+"import java.io.*;
+import java.util.stream.IntStream;
+import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+public class dmoj_codes {
+        static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        static BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
+        static StringTokenizer st;
+
+    public static void main(String[] args) throws IOException
+    {
+        
+            st = new StringTokenizer(br.readLine());
+            int X = Integer.parseInt(st.nextToken());
+            
+            //X
+            String[][] X_cons = new String[X][2];
+
+            for (int x=0; x<X; x++) 
+            {
+                    
+                st = new StringTokenizer(br.readLine());
+                    X_cons[x][0]=st.nextToken();
+                    X_cons[x][1]=st.nextToken();
+                    
+            }
+            
+            st = new StringTokenizer(br.readLine());
+            int Y = Integer.parseInt(st.nextToken());
+            
+            //X
+            String[][] Y_cons = new String[Y][2];
+
+            for (int x=0; x<Y; x++) 
+            {
+                    
+                st = new StringTokenizer(br.readLine());
+                    Y_cons[x][0]=st.nextToken();
+                    Y_cons[x][1]=st.nextToken();
+                    
+            }
+            
+            st = new StringTokenizer(br.readLine());
+            int G = Integer.parseInt(st.nextToken());
+
+            HashMap<String, Integer> id = new HashMap<>();
+
+            //G
+            for (int x=0; x<G; x++) 
+            {
+                    
+                st = new StringTokenizer(br.readLine());
+
+                    for (int y=0; y<3; y++)
+                    {
+                               
+                            String temp = st.nextToken();
+                        id.put(temp, x); 
+                        
+                    }
+                                        
+            }
+            
+            int ans = 0;
+                for (int x=0; x<X; x++) 
+                {
+                            
+                        if (!(id.get(X_cons[x][0]).equals(id.get(X_cons[x][1])))) ans++;
+                            
+                }
+                
+                for (int x=0; x<Y; x++) 
+                {
+                            
+                        if (id.get(Y_cons[x][0]).equals(id.get(Y_cons[x][1]))) ans++;
+                            
+                }
+                                
+                System.out.println(ans);
+            
+    }
+    
+}
+
+
+
+/*
+
+시간제약: 4*10^8; 제약 보니깐 X=Y=G=10^5인데 그러면 절대 중첩 for문이 안됨...;
+1. 제약들이랑 그룹들을 유심히 일단 분석해보기
+2. 각 사람들 별로 제약 조건과 그룹들을 모아두고 더하기
+2-1. 예시ㅖ
+
+1
+ELODIE CHI
+0
+2
+DWAYNE BEN ANJALI
+CHI FRANCOIS ELODIE
+면
+
+ELODIE: [CHI], [], [CHI, FRANCOIS]
+CHI: [ELODIE], [], [ELODIE, FRANCOIS]
+
+이렇게 아니면
+3
+A B
+G L
+J K
+2
+D F
+D G
+4
+A C G
+B D F
+E H I
+J K L
+에서
+
+A: [B], [], [C, G]
+B: [A], [], [D, F]
+D: [], [F, G], []
+G: [L], [D], [A, C]
+L: [G], [], [J, K]
+J: [K], [], [K, L]
+L: 
+
+3. 그래서 총 어겨진 횟수/2를 구하면 됨
+
+1
+ELODIE CHI
+0
+2
+DWAYNE BEN ANJALI
+CHI FRANCOIS ELODIE
+
+/*
+st = new StringTokenizer(br.readLine());        
+st.nextToken();                                                               
+Integer.parseInt(st.nextToken());                        
+bw.write();                                                                                                                                              
+*/"
+"import java.io.*;
+import java.util.stream.IntStream;
+import java.util.*;
+import java.util.Arrays;
+
+public class Main {
+        static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        static BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
+        static StringTokenizer st;
+
+    public static void main(String[] args) throws IOException
+    {
+                    
+            //1. 모든 M에 (b[0], b[1], b[2], ..., b[98], b[99]) 대해서 0일때랑 1일때 모든 N에 대해 모순이 있는지 확인
+            //2. 모순이 없다면 그 if / else if / else문이 만족하는 N들을 제거시키기
+            //3. 그래서 끝까지 한 후에 몇놈이 남아있다면 LIE, 깔끔하게 제거되어있으면 OK
+            //시간 제약: 테스트 케이스 T 곱하기 검사할 항 개수 M 곱하기 검사할때의 기준 N 곱하기 b[N]의 가능한 시나료 값 4해서 O(4TMN) = O(TMN), 일단 O(4TMN)을 따르면 모두 풀꽉일때 O(4*10^5)으로 아주 세이프
+            
+            st = new StringTokenizer(br.readLine());        
+            int T = Integer.parseInt(st.nextToken());
+            
+            for (int t=0; t<T; t++) 
+            {
+                    
+                st = new StringTokenizer(br.readLine());  
+                
+                st = new StringTokenizer(br.readLine());
+                N = Integer.parseInt(st.nextToken());
+                M = Integer.parseInt(st.nextToken());
+                                
+                input = new int[M][N];
+                value = new int[M];
+                satisfied = new boolean[M];
+                    
+                for (int x=0; x<M; x++) 
+                {
+                        
+                    st = new StringTokenizer(br.readLine());  
+                        String ye = st.nextToken();
+                        for (int y=0; y<N; y++) 
+                        {
+                                
+                                input[x][y] = ye.charAt(y)-'0';
+                                
+                        }
+                        
+                        value[x] = Integer.parseInt(st.nextToken());
+                        
+                }
+                
+                do_step(M, N, satisfied);
+                
+            }
+                        
+    }
+    
+    static int M;
+    static int N;
+    static int[][] input;
+    static int[] value;
+    static boolean[] satisfied;
+    
+    /*
+     
+    001000 1
+        101001 0
+        010111 1
+        101000 1
+        110111 0
+
+    스텝:
+     각 행의 0인 놈들과 그 0인 놈들의 결과를 확인해준다 (이 경우의 첫번째 행에서는 0인 애들은 다 1이다)
+     --> 만약 다르다면 제거하지 않는다
+     --> 만약 같다면 그 행들을 제거해준다
+     이 경우에는 제거 O
+    
+     각 행의 1인 놈들과 그 1인 놈들의 결과를 확인해준다 (이 경우의 첫번째 행에서는 1인 애들은 다 0과 1 둘다 있다)
+     --> 만약 다르다면 제거하지 않는다
+     --> 만약 같다면 그 행들을 제거해준다
+     이 경우에는 제거 X
+     
+     그래서 또 첫번째, 두번째, ..., N번째 행까지 1-M열까지 0인 애들의 결과와 1인 애들의 결과끼리 비교해서 빼주면서 뺀 개수를 센다
+     --> 뺀 개수가 0보다 크다 => 지워질것이 남아있을 수도 있으니깐 계속 검사해준다
+     --> 뺀 개수가 0이다 => 엥 뭐야 더 못지운다고?? 그럼 다 해결이 됐거나 더 이상 해결이 안된다는거네? 나가서 다 완성이 됐는지 확인을 해주고 됐으면 ""OK"" 아니면 ""LIE""를 뽑아준다
+     
+     T번 반복한다
+     
+    코드 관련:
+     이미 해결이 된 놈들을 제외한 m개 열 전체에 인풋 열에 대해 0번 혹은 1번 확인해주고 제거할수 있다면 총 몇개를 제거하는지 확인해주는 함수 1 끝
+     어느 열과 숫자에 대해 아직 해결이 안된 놈들만 모아논, 위에 함수에 쓰일 함수 2 끝
+     그리고 저 스텝을 해주는 함수 3 (T번 반복해주기 위해)
+     
+     */
+    
+    static ArrayList<Integer> get_unsatisfied(int N, int num) //함수 2
+    {
+            
+            ArrayList<Integer> ans = new ArrayList<>();
+            
+            for (int x=0; x<M; x++) 
+            {
+                    
+                    if (input[x][N]==num)
+                    {
+                            
+                            if (satisfied[x]) continue;
+                            else ans.add(x);
+                            
+                    }
+                    
+            }
+            
+            return ans;
+            
+    }
+    
+    static int count_deleted(int N, int num)  //함수 1
+    {
+            
+            int ans = 0;
+            ArrayList<Integer> ref = get_unsatisfied(N, num);
+            
+            boolean flag = true;
+            
+            for (int x=0; x<ref.size(); x++) 
+            {
+                    
+                    int res = value[ref.get(0)];
+                    
+                    if (value[ref.get(x)]!=res) 
+                    {
+                            
+                            flag = false;
+                            break;
+                            
+                    }
+                    
+                    else ans++;
+                    
+            }
+            
+            if (flag) 
+            {
+                    
+                    for (int x=0; x<ref.size(); x++) satisfied[ref.get(x)] = true;
+                    return ans;
+                    
+            }
+            
+            return 0;
+            
+    }
+    
+    static void do_step(int M, int N, boolean[] satisfied) 
+    {
+            
+            while (true) 
+            {
+                    
+                    int count = 0; //총 제거되는 행 개수
+                    for (int x=0; x<N; x++) 
+                    {
+                            
+                            count+=count_deleted(x, 0);
+                            count+=count_deleted(x, 1);
+                            
+                    }
+                                        
+                    if (count==0) break;
+                    
+            }
+            
+            boolean flag = true;
+            
+            for (int x=0; x<M; x++) 
+            {
+                    
+                    if (!satisfied[x]) 
+                    {
+                            
+                            flag = false;
+                        break;
+
+                    }
+                    
+            }
+            
+            if (flag) System.out.println(""OK"");
+            else System.out.println(""LIE"");
+            
+    }
+    
+}
+
+/*
+
+
+
+
+
+
+1
+
+6 5
+001000 1
+101001 0
+010111 0
+101000 1
+110111 0
+
+if (b[0]==0) System.out.println(1);
+else if (
+
+/*
+st = new StringTokenizer(br.readLine());        
+st.nextToken();                                                               
+Integer.parseInt(st.nextToken());                        
+bw.write();                                                                                                                                              
+*/"
